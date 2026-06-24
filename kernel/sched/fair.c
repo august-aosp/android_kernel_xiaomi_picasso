@@ -8659,7 +8659,7 @@ static void check_preempt_wakeup(struct rq *rq, struct task_struct *p, int wake_
 	 * EEVDF to forcibly queue an ineligible task.
 	 */
 	if ((wake_flags & WF_FORK) || pse->sched_delayed)
-		return;
+		goto update;
 
 	/* Prefer picking wakee soon if appropriate. */
 	if (sched_feat(NEXT_BUDDY) && set_preempt_buddy(cfs_rq, pse)) {
@@ -8696,11 +8696,10 @@ pick:
 	 */
 	if (!nse && cfs_rq->nr_queued)
 		goto pick;
-
+update:
 #ifdef CONFIG_SCHED_BORE
-	bool run_to_parity = likely(sched_bore) ?
-		sched_feat(RUN_TO_PARITY_BORE) : sched_feat(RUN_TO_PARITY);
-	if (run_to_parity)
+	if (likely(sched_bore) ?
+	    sched_feat(RUN_TO_PARITY_BORE) : sched_feat(RUN_TO_PARITY))
 #else /* CONFIG_SCHED_BORE */
 	if (sched_feat(RUN_TO_PARITY))
 #endif /* CONFIG_SCHED_BORE */
