@@ -6477,6 +6477,8 @@ requeue_delayed_entity(struct sched_entity *se, int flags)
 	WARN_ON_ONCE(!se->sched_delayed);
 	WARN_ON_ONCE(!se->on_rq);
 
+	update_curr(cfs_rq);
+
 	if (update_entity_lag(cfs_rq, se)) {
 #ifdef CONFIG_SCHED_BORE
 		if (likely(sched_bore))
