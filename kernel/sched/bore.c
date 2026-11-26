@@ -165,7 +165,7 @@ static void update_burst_cache(struct bore_bc *bc,
 		(u32)(((u64)total * bore_reciprocal_lut[count]) >> 32);
 
 	struct bore_bc new_bc = {
-		.penalty = max(average, p->bore.penalty),
+		.penalty = max_t(u32, average, p->bore.penalty),
 		.timestamp = now >> BORE_BC_TIMESTAMP_SHIFT
 	};
 	WRITE_ONCE(bc->value, new_bc.value);
@@ -379,7 +379,7 @@ static struct ctl_table sched_bore_sysctls[] = {
 		.data		= &sched_burst_smoothness,
 		.maxlen		= sizeof(u8),
 		.mode		= 0644,
-		.proc_handler = proc_douintvec_minmax,
+		.proc_handler = proc_dou8vec_minmax,
 		.extra1		= SYSCTL_ZERO,
 		.extra2		= &three,
 	},
@@ -388,7 +388,7 @@ static struct ctl_table sched_bore_sysctls[] = {
 		.data		= &sched_burst_penalty_offset,
 		.maxlen		= sizeof(u8),
 		.mode		= 0644,
-		.proc_handler = proc_douintvec_minmax,
+		.proc_handler = proc_dou8vec_minmax,
 		.extra1		= SYSCTL_ZERO,
 		.extra2		= &maxval_6_bits,
 	},
@@ -408,6 +408,7 @@ static struct ctl_table sched_bore_sysctls[] = {
 		.mode		= 0644,
 		.proc_handler = proc_douintvec,
 	},
+	{ }
 };
 
 static int __init sched_bore_sysctl_init(void) {
